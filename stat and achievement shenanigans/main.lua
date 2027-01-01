@@ -571,7 +571,7 @@ if REPENTOGON then
       table.insert(keys, 1, intStatText)
       table.insert(statElements, intStatId)
       ImGui.AddCallback(intStatId, ImGuiCallback.Render, function() -- Visible seems to block any updates to text fields for some reason
-        if Isaac.GetFrameCount() % 30 == 0 then -- better performance for all 500+ stats
+        if Isaac.GetFrameCount() % 30 == stat % 30 then -- better performance for all 500+ stats
           local gameData = Isaac.GetPersistentGameData()
           ImGui.UpdateData(intStatId, ImGuiData.Value, gameData:GetEventCounter(stat))
         end
@@ -609,8 +609,10 @@ if REPENTOGON then
     table.insert(keys, 1, chkAchievementText)
     table.insert(achievementElements, chkAchievementId)
     ImGui.AddCallback(chkAchievementId, ImGuiCallback.Visible, function() -- Visible has better performance than Render
-      local gameData = Isaac.GetPersistentGameData()
-      ImGui.UpdateData(chkAchievementId, ImGuiData.Value, gameData:Unlocked(achievement))
+      if Isaac.GetFrameCount() % 4 == 0 then
+        local gameData = Isaac.GetPersistentGameData()
+        ImGui.UpdateData(chkAchievementId, ImGuiData.Value, gameData:Unlocked(achievement))
+      end
     end)
     ImGui.AddCallback(chkAchievementId, ImGuiCallback.Edited, function(b)
       b = not b -- using Visible over Render flips the boolean for some reason
